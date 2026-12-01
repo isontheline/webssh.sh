@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setup(
     name='webssh-sh',
-    version='26.11.2',
+    version='26.12.2',
     description='Shell Helpers about WebSSH',
     long_description=long_description,
     long_description_content_type="text/markdown",
