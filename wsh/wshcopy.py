@@ -13,7 +13,6 @@ import os
 import sys
 import base64
 import argparse
-import pkg_resources
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-t", "--terminal",
@@ -28,13 +27,24 @@ terminal = args.terminal
 def cli():
     # If "version" arg is set, print version and exit :
     if args.version:
-        version = pkg_resources.require("webssh-sh")[0].version
-        print("webssh-sh %s" % version)
+        print("webssh-sh %s" % get_version())
         exit(0)
     input_content = read_stdin()
     if input_content == "":
         exit(0)
     write_osc52_sequence(input_content)
+
+
+def get_version():
+    try:
+        from importlib.metadata import version
+    except ImportError:
+        try:
+            from importlib_metadata import version
+        except ImportError:
+            import pkg_resources
+            return pkg_resources.require("webssh-sh")[0].version
+    return version("webssh-sh")
 
 
 def read_stdin():
