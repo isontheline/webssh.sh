@@ -14,17 +14,19 @@ import sys
 import base64
 import argparse
 
-parser = argparse.ArgumentParser()
-parser.add_argument("-t", "--terminal",
-                    help="Force terminal type instead of auto detection", default="auto")
-parser.add_argument("-v", "--version",
-                    help="Show version of wshcopy", action="store_true")
-args = parser.parse_args()
-
-terminal = args.terminal
+terminal = "auto"
 
 
-def cli():
+def cli(argv=None):
+    global terminal
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-t", "--terminal",
+                        help="Force terminal type instead of auto detection", default="auto")
+    parser.add_argument("-v", "--version",
+                        help="Show version of wshcopy", action="store_true")
+    args = parser.parse_args(argv)
+    terminal = args.terminal
+
     # If "version" arg is set, print version and exit :
     if args.version:
         print("webssh-sh %s" % get_version())
