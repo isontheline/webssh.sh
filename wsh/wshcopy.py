@@ -49,32 +49,38 @@ def get_version():
     return version("webssh-sh")
 
 
+def _decode_stdin_line(raw_line, fallback_encoding):
+    try:
+        return raw_line.decode("utf-8")
+    except UnicodeDecodeError:
+        if fallback_encoding and fallback_encoding.lower().replace("_", "-") not in ("utf-8", "utf8"):
+            return raw_line.decode(fallback_encoding)
+        raise
+
+
 def read_stdin():
     input_content = ""
     try:
         if hasattr(sys.stdin, "buffer"):
-            chunks = []
-            for line in sys.stdin.buffer:
-                if br'\D' == line.rstrip():
+            fallback_encoding = getattr(sys.stdin, "encoding", None)
+            for raw_line in sys.stdin.buffer:
+                line = _decode_stdin_line(raw_line, fallback_encoding)
+                if r'\D' == line.rstrip():
                     break
-                chunks.append(line)
-            input_content = b"".join(chunks).rstrip().decode("utf-8", errors="surrogateescape")
+                input_content += line
         else:
             for line in sys.stdin:
                 if r'\D' == line.rstrip():
                     break
                 input_content += line
-            input_content = input_content.rstrip()
+        input_content = input_content.rstrip()
     except KeyboardInterrupt:
         input_content = ""
     return input_content
 
 
 def write_osc52_sequence(input_content):
-    if isinstance(input_content, bytes):
-        input_content_bytes = input_content
-    else:
-        input_content_bytes = input_content.encode("utf-8", errors="surrogateescape")
+    input_content_bytes = input_content.encode("utf-8")
     write_osc52_sequence_start()
     base64_bytes = base64.b64encode(input_content_bytes)
     base64_string = base64_bytes.decode("utf-8")
